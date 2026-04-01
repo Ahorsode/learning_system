@@ -261,7 +261,10 @@ namespace LearningEcosystem
 
             if (msg.IsJitsiLink || msg.MessageText.StartsWith("[JITSI_MEETING]:"))
             {
-                string code = msg.IsJitsiLink ? msg.MessageText : msg.MessageText.Replace("[JITSI_MEETING]:", "");
+                // Robust extraction of the meeting code
+                string code = msg.MessageText;
+                if (code.StartsWith("[JITSI_MEETING]:"))
+                    code = code.Substring("[JITSI_MEETING]:".Length).Trim();
                 
                 Panel joinWrap = new Panel { Width = availWidth, Height = 90, BackColor = Color.Transparent, Margin = new Padding(0, 10, 0, 10) };
                 
@@ -361,9 +364,14 @@ namespace LearningEcosystem
 
         private void JoinJitsiClass(string codeOrUrl)
         {
-            string url = codeOrUrl.StartsWith("http") ? codeOrUrl : $"https://meet.jit.si/{codeOrUrl}";
+            if (string.IsNullOrWhiteSpace(codeOrUrl)) return;
+
+            // Final fallback to clean prefix if it somehow leaked through
+            string finalCode = codeOrUrl.Replace("[JITSI_MEETING]:", "").Trim();
+            
+            string url = finalCode.StartsWith("http") ? finalCode : $"https://meet.jit.si/{finalCode}";
             var vid = new VideoMeetingForm(url, _selectedRoomName);
-            vid.Show(); // Non-modal pop-up
+            vid.Show();
         }
 
         // ── Timer ─────────────────────────────────────────────────────────────
