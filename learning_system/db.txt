@@ -1,0 +1,1 @@
+DB_CONNECTION_STRING=Server=10.76.17.5\SQLEXPRESS;Database=ElearningDB;User Id=sa;Password=Ahorsode1844;TrustServerCertificate=True;
