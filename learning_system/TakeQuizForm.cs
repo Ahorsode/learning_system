@@ -19,6 +19,13 @@ namespace LearningEcosystem
         private List<QuestionCard> _questionCards = new List<QuestionCard>();
         private List<DocSubmissionCard> _docCards = new List<DocSubmissionCard>();
 
+        // Parameterless constructor to allow Visual Studio Designer to instantiate the form
+        public TakeQuizForm()
+        {
+            // Do not call LoadQuiz here because it accesses the database and other runtime-only resources.
+            InitializeComponentLayout();
+        }
+
         public TakeQuizForm(Course course, Student student)
         {
             _course = course;
@@ -33,7 +40,8 @@ namespace LearningEcosystem
             this.BackColor = Color.White;
             this.FormBorderStyle = FormBorderStyle.Sizable; 
             this.StartPosition = FormStartPosition.CenterParent;
-            this.Text = $"Assessments: {_course.Title}";
+            // Use a safe fallback title when _course is null (design-time)
+            this.Text = $"Assessments: {_course?.Title ?? "Course Preview"}";
 
             Panel pnlHeader = new Panel { Dock = DockStyle.Top, Height = 100, BackColor = Color.White, Padding = new Padding(30, 0, 0, 0) };
             Label lblHeader = new Label { Text = "Knowledge Check & Assignments", Font = new Font("Segoe UI", 22, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
