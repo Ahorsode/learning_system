@@ -12,7 +12,6 @@ namespace LearningEcosystem
 {
     public partial class CourseManagementForm : Form
     {
-        private const string LessonFilesBaseDir = @"C:\Users\Public\LessonFiles";
         private Instructor _instructor;
         private Panel pnlNavigation, pnlContentArea;
         private Panel pnlBasicInfo, pnlCurriculum;
@@ -45,6 +44,7 @@ namespace LearningEcosystem
         public CourseManagementForm(Instructor instructor)
         {
             _instructor = instructor;
+            
             InitializeComponentLayout();
             LoadInstructorCoursesList();
         }
@@ -416,8 +416,6 @@ namespace LearningEcosystem
 
             try
             {
-                if (!Directory.Exists(LessonFilesBaseDir)) Directory.CreateDirectory(LessonFilesBaseDir);
-                
                 using (var db = new AppDbContext())
                 {
                     Course course;
@@ -449,31 +447,13 @@ namespace LearningEcosystem
 
                     foreach (var lesson in _lessons)
                     {
-                        string vFileName = lesson.VideoURL, rFileName = lesson.ResourcePath;
-
-                        // Process Video
-                        if (!string.IsNullOrEmpty(lesson.VideoURL) && File.Exists(lesson.VideoURL))
-                        {
-                            vFileName = Path.GetFileName(lesson.VideoURL);
-                            string destPath = Path.Combine(LessonFilesBaseDir, vFileName);
-                            if (lesson.VideoURL != destPath) File.Copy(lesson.VideoURL, destPath, true);
-                        }
-
-                        // Process Resource
-                        if (!string.IsNullOrEmpty(lesson.ResourcePath) && File.Exists(lesson.ResourcePath))
-                        {
-                            rFileName = Path.GetFileName(lesson.ResourcePath);
-                            string destPath = Path.Combine(LessonFilesBaseDir, rFileName);
-                            if (lesson.ResourcePath != destPath) File.Copy(lesson.ResourcePath, destPath, true);
-                        }
-
                         db.Lessons.Add(new Lesson
                         {
                             CourseID = course.CourseID,
                             Title = lesson.Title,
                             Description = lesson.Description,
-                            VideoURL = vFileName ?? "",
-                            ResourcePath = rFileName ?? "",
+                            VideoURL = lesson.VideoURL ?? "",
+                            ResourcePath = lesson.ResourcePath ?? "",
                             Order = lesson.Order
                         });
                     }

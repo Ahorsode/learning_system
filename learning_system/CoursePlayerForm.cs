@@ -14,7 +14,6 @@ namespace LearningEcosystem
 {
     public partial class CoursePlayerForm : Form
     {
-        private const string LessonFilesBaseDir = @"C:\Users\Public\LessonFiles";
         private Course _course;
         private Student _student;
         private Enrollment _enrollment;
@@ -91,7 +90,7 @@ namespace LearningEcosystem
                 
                 try
                 {
-                    string path = Path.Combine(LessonFilesBaseDir, _currentLesson.ResourcePath);
+                    string path = _currentLesson.ResourcePath;
                     if (File.Exists(path))
                     {
                         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
@@ -249,7 +248,7 @@ namespace LearningEcosystem
             {
                 try
                 {
-                    string fullFilePath = Path.Combine(LessonFilesBaseDir, lesson.VideoURL);
+                    string fullFilePath = lesson.VideoURL;
                     if (File.Exists(fullFilePath))
                     {
                         webView.CoreWebView2.Navigate(fullFilePath);
