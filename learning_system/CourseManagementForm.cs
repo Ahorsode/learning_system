@@ -12,6 +12,7 @@ namespace LearningEcosystem
 {
     public partial class CourseManagementForm : Form
     {
+        private const string LessonFilesBaseDir = @"C:\Users\Public\LessonFiles";
         private Instructor _instructor;
         private Panel pnlNavigation, pnlContentArea;
         private Panel pnlBasicInfo, pnlCurriculum;
@@ -415,9 +416,8 @@ namespace LearningEcosystem
 
             try
             {
-                string uploadPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CourseUploads");
-                if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-
+                if (!Directory.Exists(LessonFilesBaseDir)) Directory.CreateDirectory(LessonFilesBaseDir);
+                
                 using (var db = new AppDbContext())
                 {
                     Course course;
@@ -449,20 +449,22 @@ namespace LearningEcosystem
 
                     foreach (var lesson in _lessons)
                     {
-                        string vRel = lesson.VideoURL, rRel = lesson.ResourcePath;
+                        string vFileName = lesson.VideoURL, rFileName = lesson.ResourcePath;
 
-                        if (!string.IsNullOrEmpty(lesson.VideoURL) && File.Exists(lesson.VideoURL) && !lesson.VideoURL.StartsWith("CourseUploads"))
+                        // Process Video
+                        if (!string.IsNullOrEmpty(lesson.VideoURL) && File.Exists(lesson.VideoURL))
                         {
-                            string fileName = Path.GetFileName(lesson.VideoURL);
-                            File.Copy(lesson.VideoURL, Path.Combine(uploadPath, fileName), true);
-                            vRel = Path.Combine("CourseUploads", fileName);
+                            vFileName = Path.GetFileName(lesson.VideoURL);
+                            string destPath = Path.Combine(LessonFilesBaseDir, vFileName);
+                            if (lesson.VideoURL != destPath) File.Copy(lesson.VideoURL, destPath, true);
                         }
 
-                        if (!string.IsNullOrEmpty(lesson.ResourcePath) && File.Exists(lesson.ResourcePath) && !lesson.ResourcePath.StartsWith("CourseUploads"))
+                        // Process Resource
+                        if (!string.IsNullOrEmpty(lesson.ResourcePath) && File.Exists(lesson.ResourcePath))
                         {
-                            string fileName = Path.GetFileName(lesson.ResourcePath);
-                            File.Copy(lesson.ResourcePath, Path.Combine(uploadPath, fileName), true);
-                            rRel = Path.Combine("CourseUploads", fileName);
+                            rFileName = Path.GetFileName(lesson.ResourcePath);
+                            string destPath = Path.Combine(LessonFilesBaseDir, rFileName);
+                            if (lesson.ResourcePath != destPath) File.Copy(lesson.ResourcePath, destPath, true);
                         }
 
                         db.Lessons.Add(new Lesson
@@ -470,8 +472,8 @@ namespace LearningEcosystem
                             CourseID = course.CourseID,
                             Title = lesson.Title,
                             Description = lesson.Description,
-                            VideoURL = vRel ?? "",
-                            ResourcePath = rRel ?? "",
+                            VideoURL = vFileName ?? "",
+                            ResourcePath = rFileName ?? "",
                             Order = lesson.Order
                         });
                     }

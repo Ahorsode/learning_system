@@ -14,6 +14,7 @@ namespace LearningEcosystem
 {
     public partial class CoursePlayerForm : Form
     {
+        private const string LessonFilesBaseDir = @"C:\Users\Public\LessonFiles";
         private Course _course;
         private Student _student;
         private Enrollment _enrollment;
@@ -87,14 +88,22 @@ namespace LearningEcosystem
             btnResource.Click += (s, e) =>
             {
                 if (_currentLesson == null || string.IsNullOrEmpty(_currentLesson.ResourcePath)) return;
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _currentLesson.ResourcePath);
-                if (File.Exists(path))
+                
+                try
                 {
-                    Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                    string path = Path.Combine(LessonFilesBaseDir, _currentLesson.ResourcePath);
+                    if (File.Exists(path))
+                    {
+                        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                    }
+                    else
+                    {
+                        MessageBox.Show($"Resource file not found:\n{path}", "File Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    MessageBox.Show($"Resource file not found:\n{path}", "File Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Error opening resource: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             };
             pnlResourceRow.Controls.Add(lblResourceIcon);
@@ -238,14 +247,21 @@ namespace LearningEcosystem
 
             if (webView?.CoreWebView2 != null && !string.IsNullOrEmpty(lesson.VideoURL))
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, lesson.VideoURL);
-                if (File.Exists(path))
+                try
                 {
-                    webView.Source = new Uri(path);
+                    string fullFilePath = Path.Combine(LessonFilesBaseDir, lesson.VideoURL);
+                    if (File.Exists(fullFilePath))
+                    {
+                        webView.CoreWebView2.Navigate(fullFilePath);
+                    }
+                    else
+                    {
+                        webView.NavigateToString($"<div style='color:red; font-family:Segoe UI; padding:20px;'><h3>Video file not found</h3><p>Could not find: {fullFilePath}</p></div>");
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    webView.NavigateToString("Video file not found at " + path);
+                    webView.NavigateToString($"<div style='color:red; font-family:Segoe UI; padding:20px;'><h3>Error loading video</h3><p>{ex.Message}</p></div>");
                 }
             }
 
